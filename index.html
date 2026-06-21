@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Cities - Egzamin i Projekt</title>
+    <style>
+        :root {
+            --bg-color: #0b0b12;
+            --container-bg: #131322;
+            --text-color: #e2e8f0;
+            --text-muted: #718096;
+            --cyan: #00f0ff;
+            --pink: #ff007f;
+            --yellow: #ffec00;
+            --green: #39ff14;
+            --border-color: #2d2d44;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace, sans-serif;
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .highlight-cyan { color: var(--cyan); }
+        .highlight-pink { color: var(--pink); }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: #161625;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px 15px 15px 45px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 35px;
+        }
+
+        .tag-btn {
+            background-color: #161625;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: var(--text-color);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+
+        .tag-btn:hover {
+            border-color: var(--text-color);
+        }
+
+        .tag-btn.active {
+            background-color: rgba(0, 240, 255, 0.1);
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .module-section {
+            margin-bottom: 40px;
+        }
+
+        .module-header {
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .module-1 .module-header { color: var(--cyan); border-color: rgba(0, 240, 255, 0.3); }
+        .module-2 .module-header { color: var(--pink); border-color: rgba(255, 0, 127, 0.3); }
+        .module-3 .module-header { color: var(--yellow); border-color: rgba(255, 236, 0, 0.3); }
+        .module-4 .module-header { color: var(--green); border-color: rgba(57, 255, 20, 0.3); }
+
+        .accordion-item {
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .accordion-item:hover {
+            border-color: #444466;
+        }
+
+        .accordion-trigger {
+            width: 100%;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.95rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .trigger-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .index-num {
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .module-1 .index-num { color: var(--cyan); }
+        .module-2 .index-num { color: var(--pink); }
+        .module-3 .index-num { color: var(--yellow); }
+        .module-4 .index-num { color: var(--green); }
+
+        .badge-alert {
+            background-color: rgba(255, 0, 127, 0.2);
+            color: var(--pink);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 10px;
+            text-transform: uppercase;
+        }
+
+        .arrow-icon {
+            transition: transform 0.3s;
+            color: var(--text-muted);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: #17172a;
+        }
+
+        .content-inner {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        .content-inner p {
+            margin-bottom: 12px;
+        }
+
+        .content-inner strong {
+            color: #fff;
+        }
+
+        .content-inner ul, .content-inner ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .content-inner li {
+            margin-bottom: 6px;
+        }
+
+        .accordion-item.active .arrow-icon {
+            transform: rotate(180deg);
+        }
+        .accordion-item.active {
+            border-color: #555577;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="subtitle">UE KATOWICE · AI & DATA SCIENCE</div>
+        <h1><span class="highlight-cyan">SMART CITIES</span> — <span class="highlight-pink">NOTATKA DO EGZAMINU</span></h1>
+    </header>
+
+    <!-- Wyszukiwarka -->
+    <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchBar" placeholder="Szukaj zagadnienia...">
+    </div>
+
+    <!-- Tagi / Filtry -->
+    <div class="tags-container">
+        <button class="tag-btn active" data-filter="all">⚡ Wszystko (<span id="count-all">0</span>)</button>
+        <button class="tag-btn" data-filter="mod1">🏙️ Przestrzeń i Morfologia (<span id="count-mod1">0</span>)</button>
+        <button class="tag-btn" data-filter="mod2">📊 Ekonomia i Rynki (<span id="count-mod2">0</span>)</button>
+        <button class="tag-btn" data-filter="mod3">👥 Społeczność i Rozwój (<span id="count-mod3">0</span>)</button>
+        <button class="tag-btn" data-filter="mod4">🗂️ Struktura i Smart (<span id="count-mod4">0</span>)</button>
+    </div>
+
+    <!-- Kontener Zagadnień -->
+    <div id="topics-container">
+
+        <!-- MODUŁ 1 -->
+        <div class="module-section module-1" data-module="mod1">
+            <div class="module-header">🏙️ PRZESTRZEŃ, MORFOLOGIA I STRUKTURY MIEJSKIE</div>
+            
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">01</span>
+                        <span>miasto i jego dynamika</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Definicja:</strong> Ciągły, nieliniowy proces zmian wewnętrznych zachodzących w tkance miejskiej pod wpływem czynników demograficznych, technologicznych, gospodarczych i środowiskowych.</p>
+                        <p>Dynamika ta manifestuje się poprzez fazy cyklu rozwoju miast: od urbanizacji, przez suburbanizację (rozlewanie się), dezurbanizację (kryzys rdzenia), aż po reurbanizację (odrodzenie centrum, gentryfikacja).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">02</span>
+                        <span>przestrzeń - fizyczna, abstrakcyjna, kompleksowa</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>W ujęciu nauk o mieście przestrzeń rozpatruje się w trzech wymiarach:</p>
+                        <ul>
+                            <li><strong>Fizyczna:</strong> Materialne i mierzalne elementy miasta – budynki, drogi, parki, ukształtowanie terenu oraz fizyczna infrastruktura techniczna.</li>
+                            <li><strong>Abstrakcyjna:</strong> Przestrzeń relacyjna, prawno-planistyczna i geometryczna. Obejmuje granice administracyjne, strefy ekonomiczne oraz modele teoretyczne przepływu wartości.</li>
+                            <li><strong>Kompleksowa:</strong> Synteza obu powyższych, rozszerzona o warstwę cyfrową i społeczną. To przestrzeń, w której fizyczne obiekty są połączone z wirtualnymi przepływami danych (Cyber-Physical Systems).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">03</span>
+                        <span>osadnictwo rozproszone i zwarte - historia i współczesne pojmowanie miasta</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Osadnictwo zwarte (Compact City):</strong> Historycznie dominowało ze względów obronnych i logistycznych (mury miejskie, transport pieszy). Współcześnie to paradygmat zrównoważonego rozwoju – miasto o dużej gęstości, krótkich dystansach i miksie funkcjonalnym redukującym potrzebę transportu samochodowego.</p>
+                        <p><strong>Osadnictwo rozproszone (Urban Sprawl):</strong> Zjawisko rozlewania się miast na tereny podmiejskie, napędzane masową motoryzacją w XX wieku. Współcześnie krytykowane za wysokie koszty infrastrukturalne i środowiskowe.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">04</span>
+                        <span>konurbacja, aglomeracja a metropolia</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <ul>
+                            <li><strong>Aglomeracja:</strong> Skupisko osadnicze z jednym wyraźnym ośrodkiem centralnym (rdzeniem) oraz powiązanymi z nim strefami podmiejskimi (np. aglomeracja warszawska).</li>
+                            <li><strong>Konurbacja:</strong> Zespół równorzędnych pod względem gospodarczym i ludnościowym miast, położonych blisko siebie, połączonych funkcjonalnie, gdzie żadne nie dominuje (np. Górny Śląsk).</li>
+                            <li><strong>Metropolia:</strong> Wielkie miasto o znaczeniu międzynarodowym/krajowym, stanowiące węzeł innowacji, kapitału oraz wyższych funkcji kontrolno-decyzyjnych dla całego regionu.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">05</span>
+                        <span>miasta satelickie, miasta peryferyjne, miasta globalne</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <ul>
+                            <li><strong>Miasta satelickie:</strong> Mniejsze ośrodki w strefie ciążenia metropolii, pełniące funkcje uzupełniające (np. sypialnie, lokalne centra przemysłowe).</li>
+                            <li><strong>Miasta peryferyjne:</strong> Jednostki odcięte od głównych strumieni kapitału i innowacji, borykające się z odpływem ludności i marginalizacją gospodarczą.</li>
+                            <li><strong>Miasta globalne:</strong> Kluczowe punkty węzłowe światowej gospodarki (np. Londyn, Tokio, Nowy Jork), które kontrolują globalny przepływ finansów, informacji i kadr zarządzających.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">06</span>
+                        <span>miasta i wyzwania (historyczne: industrializacja, współczesne: demografia...)</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Wyzwania historyczne:</strong> Rewolucja przemysłowa (industrializacja) przyniosła problem gwałtownego przeludnienia, braku kanalizacji, powstawania slumsów oraz skrajnego zanieczyszczenia powietrza.</p>
+                        <p><strong>Wyzwania współczesne:</strong> Kryzys demograficzny (depopulacja jednych miast i starzenie się mieszkańców), presja klimatyczna (miejskie wyspy ciepła, powodzie błyskawiczne), niedobory energetyczne oraz konieczność transformacji cyfrowej.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">07</span>
+                        <span>kryteria delimitacji miast</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Delimitacja</strong> to proces wyznaczania granic obszarów miejskich i funkcjonalnych. Odbywa się w oparciu o trzy grupy kryteriów:</p>
+                        <ul>
+                            <li><strong>Kryterium administracyjne:</strong> Formalne nadanie praw miejskich rozporządzeniem państwowym.</li>
+                            <li><strong>Kryterium morfologiczne/fizjonomiczne:</strong> Gęstość zaludnienia, zwartość zabudowy, brak użytkowania rolniczego ziemi.</li>
+                            <li><strong>Kryterium funkcjonalne:</strong> Natężenie dojazdów do pracy, powiązania ekonomiczne, przepływy kapitału i usług pomiędzy rdzeniem a otoczeniem.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">08</span>
+                        <span>czynniki miastotwórcze</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Elementy i bodźce, które inicjują powstanie lub stymulują rozwój istniejącego miasta. Tradycyjne czynniki to bliskość surowców, rzek czy szlaków handlowych. Współczesne (nowoczesne) czynniki miastotwórcze to kapitał ludzki, obecność uczelni wyższych (centra badawczo-rozwojowe), wysoka jakość życia przyciągająca klasę kreatywną oraz rozwinięta infrastruktura teleinformatyczna.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">09</span>
+                        <span>specyfika regionu i jego znaczenie dla miast</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Miasto nie istnieje w próżni – jest uwarunkowane przez swój region (geograficznie, kulturowo i surowcowo). Specyfika regionu determinuje profil gospodarczy miasta (np. region górniczy implikuje tradycje przemysłowe). Zjawisko endogennego potencjału regionu decyduje o tym, czy miasto ma zaplecze surowcowe, rynki zbytu oraz wykwalifikowane kadr z sąsiadujących powiatów.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">10</span>
+                        <span>metropolizacja, metropolitalność, funkcje metropolitalne a użyteczność publiczna i rynkowa</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Metropolizacja:</strong> Proces przechodzenia od struktur aglomeracyjnych do struktur metropolitalnych, polegający na koncentracji funkcji kontrolnych wyższego rzędu.</p>
+                        <p><strong>Metropolitalność:</strong> Zbiór cech predestynujących miasto do bycia metropolią (otwartość, innowacyjność).</p>
+                        <p><strong>Funkcje metropolitalne</strong> dzielą się na dwa typy:</p>
+                        <ul>
+                            <li><strong>Użyteczność rynkowa:</strong> Usługi nastawione na zysk – międzynarodowe finanse, siedziby korporacji, komercyjne centra badawcze.</li>
+                            <li><strong>Użyteczność publiczna:</strong> Infrastruktura niedochodowa, podnosząca rangę regionu – uniwersytety, filharmonie, szpitale kliniczne, lotniska.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODUŁ 2 -->
+        <div class="module-section module-2" data-module="mod2">
+            <div class="module-header">📊 EKONOMIA, GOSPODARKA I RYNKI MIEJSKIE</div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">01</span>
+                        <span>ekonomia miejska</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Dyscyplina naukowa badająca zachowania ekonomiczne podmiotów w ujęciu przestrzennym. Analizuje decyzje lokalizacyjne przedsiębiorstw i gospodarstw domowych, mechanizmy kształtowania się cen gruntów, rentę gruntową oraz problemy transportowe i mieszkaniowe wewnątrz miast.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">02</span>
+                        <span>miasto jako system funkcji i udogodnień</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Koncepcja postrzegania miasta jako zintegrowanej struktury, której celem jest dostarczanie użytkownikom określonych funkcji (mieszkaniowej, produkcyjnej, usługowej, kulturowej). Sprawne miasto musi równoważyć te funkcje poprzez <strong>system udogodnień</strong> (amenities) – parki, sprawny transport, czyste środowisko, bezpieczeństwo – co podnosi ogólną użyteczność i jakość życia.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">03</span>
+                        <span>podaż ofert i popyt</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Podstawowy mechanizm rynkowy w mieście, charakteryzujący się specyficzną sztywnością. <strong>Podaż ofert</strong> dotyczy ograniczonej przestrzeni, gotowych lokali mieszkalnych/biurowych i infrastruktury. Nie da się jej szybko zwiększyć. <strong>Popyt</strong> generowany jest przez dynamiczne potrzeby mieszkańców i inwestorów. Nierównowaga prowadzi do gwałtownego wzrostu cen nieruchomości i wykluczenia przestrzennego.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">04</span>
+                        <span>gospodarka miejska</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Całokształt procesów produkcyjnych, usługowych i konsumpcyjnych zachodzących na terytorium miasta. Obejmuje gospodarkę komunalną (zaopatrzenie w wodę, ciepło, gospodarkę odpadami), sektor prywatny, rynki nieruchomości oraz zarządzanie zasobami publicznymi przez władze lokalne.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">05</span>
+                        <span>udogodnienia, dobra publiczne, korzyści zewnętrzne, koszty społeczne i inne</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Kluczowe pojęcia ekonomii dobrobytu w kontekście miast:</p>
+                        <ul>
+                            <li><strong>Dobra publiczne:</strong> Dobra o cechach niekonkurencyjności i niemożliwości wykluczenia z konsumpcji (np. bezpieczeństwo publiczne, oświetlenie uliczne).</li>
+                            <li><strong>Korzyści zewnętrzne:</strong> Pozytywne efekty działań jednego podmiotu przenoszące się na inne bez zapłaty (np. renowacja kamienicy podnosi wartość estetyczną całej ulicy).</li>
+                            <li><strong>Koszty społeczne:</strong> Negatywne efekty zewnętrzne działalności (np. hałas, zatory drogowe, zanieczyszczenie środowiska generowane przez fabryki lub prywatne auta).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">06</span>
+                        <span>powiązania i przepływy</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Elementy konstytuujące współczesne miasto sieciowe. Oznaczają fizyczne i wirtualne interakcje. Przepływy mogą mieć charakter materialny (ludzie migrujący do pracy, surowce, towary) oraz niematerialny (kapitał finansowy, dane, wiedza, decyzje polityczne). Sprawność tych przepływów decyduje o pozycji miasta w sieci regionalnej i globalnej.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">07</span>
+                        <span>atrakcyjność i konkurencyjność</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Atrakcyjność:</strong> Zdolność miasta do przyciągania i zatrzymywania elementów otoczenia (mieszkańców, turystów, kapitału inwestycyjnego).</p>
+                        <p><strong>Konkurencyjność:</strong> Zdolność miasta do efektywnego konkurowania z innymi ośrodkami o ograniczone zasoby poprzez unikalną ofertę lokalizacyjną, przewagi podatkowe, innowacje oraz wysoką jakość kapitału ludzkiego.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">08</span>
+                        <span>zadania własne i zlecone</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Prawne ramy działalności samorządu terytorialnego:</p>
+                        <ul>
+                            <li><strong>Zadania własne:</strong> Publiczne zadania mające na celu zaspokajanie zbiorowych potrzeb wspólnoty (np. wodociągi, transport miejski, edukacja podstawowa, zieleń). Finansowane głównie z dochodów własnych gminy.</li>
+                            <li><strong>Zadania zlecone:</strong> Zadania z zakresu administracji rządowej, których realizację nakazują ustawy (np. przeprowadzanie wyborów, wydawanie dowodów, wypłata świadczeń państwowych). Finansowane w całości z dotacji celowych budżetu państwa.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">09</span>
+                        <span>dochody i wydatki samorządu terytorialnego</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Dochody:</strong> Dzielą się na dochody własne (podatki od nieruchomości, udziały w PIT i CIT), subwencje ogólne z budżetu państwa oraz dotacje celowe na konkretne zadania.</p>
+                        <p><strong>Wydatki:</strong> Dzielą się na bieżące (koszty funkcjonowania urzędów, pensje nauczycieli, utrzymanie dróg) oraz wydatki majątkowe (inwestycje długoterminowe – np. budowa linii tramwajowej, zakup systemów IT).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">10</span>
+                        <span>efekty gospodarowania w mieście - potencjał finansowy, potencjał usługowy, potencjał przestrzenny</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Mierniki sprawności zarządzania miastem:</p>
+                        <ul>
+                            <li><strong>Potencjał finansowy:</strong> Zdolność do generowania nadwyżki operacyjnej i stabilność bazy podatkowej umożliwiająca inwestycje.</li>
+                            <li><strong>Potencjał usługowy:</strong> Stopień zabezpieczenia potrzeb mieszkańców w zakresie usług publicznych (edukacja, ochrona zdrowia, kultura).</li>
+                            <li><strong>Potencjał przestrzenny:</strong> Stopień uporządkowania ładu przestrzennego, efektywne wykorzystanie gruntów brownfield i rezerwy pod rozwój inwestycji.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">11</span>
+                        <span>produkty miejscowe</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Specyficzne dobra, usługi lub unikalne wartości powiązane tożsamościowo i geograficznie z danym miastem/regionem. Mogą to być produkty tradycyjne, ale w marketingu terytorialnym produktem miejscowym staje się całościowa oferta turystyczna, festiwale kulturalne czy specyficzne rozwiązania technologiczne wytworzone przez lokalne klastry (np. oprogramowanie stworzone w danej dolinie technologicznej miasta).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">12</span>
+                        <span>rynki miejskie</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>System cząstkowych rynków działających wewnątrz gospodarki miejskiej. Najważniejsze z nich to rynek nieruchomości (gruntów i lokali), lokalny rynek pracy, rynek usług komunalnych oraz rynek dóbr konsumpcyjnych. Charakteryzują się one silną niedoskonałością informacyjną i wysokim stopniem interwencjonizmu publicznego.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">13</span>
+                        <span>podaż i popyt na rynku miejskim</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Konkretne odniesienie mechanizmu mikroekonomicznego do specyfiki przestrzeni miejskiej. <strong>Podaż</strong> jest ograniczona fizyczną niemożliwością namnożenia gruntów w atrakcyjnych lokalizacjach (np. w centrum). <strong>Popyt</strong> wykazuje cechy aglomeracyjne – im więcej ludzi i biznesu w danym miejscu, tym silniejszy popyt na tę konkretną lokalizację, co generuje rentę położenia.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">14</span>
+                        <span>wartość ekonomiczna i publiczna</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>W Smart City równe znaczenie mają oba te wymiary:</p>
+                        <ul>
+                            <li><strong>Wartość ekonomiczna:</strong> Wyrażona w pieniądzu (wzrost cen aktywów miejskich, przychody z podatków, rentowność inwestycji).</li>
+                            <li><strong>Wartość publiczna (Public Value):</strong> Korzyści nierynkowe dostarczane obywatelom – sprawiedliwość społeczna, inkluzywność cyfrowa, czyste środowisko, zaufanie do instytucji miejskich.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">15</span>
+                        <span>funkcje i ich specyfika</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Sposób przejawiania się działalności miasta na zewnątrz i wewnątrz. Specyfika funkcji miejskich polega na ich podziale na funkcje egzogenne (tworzące bazę ekonomiczną, zorientowane na eksport) oraz endogenne (usługi wewnętrzne, zaopatrzeniowe dla mieszkańców). Współczesne miasta ewoluują w stronę wielofunkcyjności, eliminując monokultury przemysłowe.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">16</span>
+                        <span>zagospodarowanie przestrzenne a funkcje</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Relacja między planowaniem formalnym a realnym życiem miasta. <strong>Zagospodarowanie przestrzenne</strong> to ramy prawne i fizyczne (plany miejscowe, strefowanie), które określają, gdzie i jak można budować. Decyduje ono o rozmieszczeniu <strong>funkcji</strong> (gdzie jest strefa przemysłowa, a gdzie mieszkaniowa). Złe powiązanie tych elementów generuje konflikty przestrzenne i paraliż transportowy.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">17</span>
+                        <span>teoria bazy ekonomicznej i jej aktualność</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Klasyczna teoria Sombarta i Hoyta zakładająca, że rozwój miasta zależy od sektora bazowego (egzogennego), który eksportuje produkty i usługi na zewnątrz miasta, generując dopływ gotówki.</p>
+                        <p><strong>Aktualność:</strong> Choć powstała w erze industrialnej, wciąż zachowuje aktualność. Zmienił się jednak charakter eksportu – dziś zamiast stali czy węgla miasta eksportują usługi informatyczne, zaawansowane analizy danych, patenty oraz turystykę kulturową.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODUŁ 3 -->
+        <div class="module-section module-3" data-module="mod3">
+            <div class="module-header">👥 UŻYTKOWNICY, PARTYCYPACJA I ZŁOŻONOŚĆ SPOŁECZNA</div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">01</span>
+                        <span>użytkownik, interesariusz, aktorzy zmian</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Typologia podmiotów w strukturze Smart City:</p>
+                        <ul>
+                            <li><strong>Użytkownik:</strong> Każda osoba fizycznie operująca w przestrzeni i korzystająca z zasobów miasta (mieszkaniec, turysta, pracownik dojeżdżający).</li>
+                            <li><strong>Interesariusz:</strong> Podmiot, który ma interes w działaniu miasta (lokalny biznes, NGO, uczelnie, administracja).</li>
+                            <li><strong>Aktorzy zmian:</strong> Jednostki lub grupy, które aktywnie podejmują działania na rzecz transformacji i innowacji (liderzy społeczni, miejscy aktywiści, miejscy innowatorzy).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">02</span>
+                        <span>użytkownik, interesariusz, aktorzy zmian; od przestrzeni miejsca do terytorium aktora</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Rozwinięcie socjologiczne relacji człowiek-przestrzeń. Przejście od pasywnego podejścia geograficznego (<strong>przestrzeń miejsca</strong> jako zwykła fizyczna lokalizacja) do podejścia podmiotowego i aktywnego (<strong>terytorium aktora</strong>).</p>
+                        <p>Terytorium aktora konstytuuje się wtedy, gdy użytkownicy i interesariusze nadają przestrzeni znaczenie tożsamościowe, mapują jej problemy za pomocą technologii cyfrowych, przejmują za nią odpowiedzialność i aktywnie ją redefiniują.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">03</span>
+                        <span>użytkownik miasta - typy użytkowników</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Użytkowników miast klasyfikuje się ze względu na charakter relacji z przestrzenią:</p>
+                        <ol>
+                            <li><strong>Mieszkańcy stali (rodzimi):</strong> Generują stałe dochody podatkowe, oczekują wysokiej jakości usług publicznych (szkoły, ochrona zdrowia).</li>
+                            <li><strong>Użytkownicy czasowi (studenci, pracownicy sezonowi/kontraktowi):</strong> Generują popyt na rynku najmu nieruchomości i infrastrukturę rozrywkową.</li>
+                            <li><strong>Turści i goście biznesowi:</strong> Korzystają z infrastruktury hotelowej, gastronomicznej i produktów miejscowych, zostawiając zewnętrzny kapitał.</li>
+                            <li><strong>Komuterzy:</strong> Osoby dojeżdżające codziennie do pracy z regionu. Korzystają z dróg i miejsc pracy, ale podatki dochodowe odprowadzają w swoich gminach macierzystych.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">04</span>
+                        <span>racjonalność wyborów użytkowników</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>W ekonomii miejskiej odrzuca się model idealnie racjonalnego konsumenta na rzecz teorii **ograniczonej racjonalności** (Bounded Rationality) Herberta Simona. Użytkownicy podejmują decyzje lokalizacyjne czy transportowe w warunkach niepełnej informacji, ograniczeń czasowych, pod wpływem nawyków, emocji oraz barier poznawczych. Zadaniem Smart City jest dostarczanie danych (np. aplikacje transportowe czasu rzeczywistego), aby tę racjonalność wspomagać.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">05</span>
+                        <span>konflikty i radzenie sobie z nimi</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Zagęszczenie funkcji i interesów w mieście nieuchronnie generuje konflikty przestrzenne i społeczne (np. NIMBY – Not In My Back Yard, czyli protesty przeciw uciążliwym inwestycjom w sąsiedztwie). Radzenie sobie z nimi w nowoczesnym mieście opiera się na procesach deliberacyjnych, budżetach partycypacyjnych, mediacjach społecznych oraz przejściu do tzw. Evidence-Based Policy (polityki opartej na obiektywnych danych cyfrowych, a nie na emocjach stron).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">06</span>
+                        <span>rozwój lokalny i regionalny - integralność</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Zasada mówiąca, że rozwój samego miasta nie może odbywać się w oderwaniu od jego otoczenia regionalnego. Integralność oznacza konieczność spójnego planowania systemów transportowych, polityki ekologicznej czy rynków pracy na poziomie ponadlokalnym, eliminując zjawisko "wysp rozwoju" otoczonych obszarami wykluczonymi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">07</span>
+                        <span>rozwój lokalny i regionalny - wymiary i wyzwania</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Rozwój ten realizuje się w czterech zintegrowanych wymiarach: gospodarczym (wzrost innowacyjności), społecznym (włączenie grup zmarginalizowanych), przestrzennym (ład przestrzenny) oraz ekologicznym (neutralność klimatyczna).</p>
+                        <p><strong>Wyzwania:</strong> Głównym wyzwaniem jest koordynacja działań między niezależnymi samorządami (gminami, powiatami) i przezwyciężanie egoizmów terytorialnych.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">08</span>
+                        <span>rezyliencja i nowe ścieżki rozwoju - rekomendacje</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Rezyliencja (odporność miejska):</strong> Zdolność systemu miejskiego do absorbowania wstrząsów zewnętrznych (kryzysy gospodarcze, pandemie, anomalie pogodowe) przy jednoczesnym zachowaniu swoich podstawowych funkcji.</p>
+                        <p><strong>Rekomendacje dla nowych ścieżek rozwoju:</strong> Dywersyfikacja bazy ekonomicznej (odchodzenie od monokultur), inwestycje w zdecentralizowaną zieloną infrastrukturę, budowanie lokalnych systemów obiegu zamkniętego (Circular Economy) oraz elastyczne, zwinne metody zarządzania kryzysowego.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">09</span>
+                        <span>miasto jako złożony system</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Ujęcie systemowe (System of Systems) traktuje miasto jako sieć silnie połączonych podsystemów (społecznego, technicznego, ekonomicznego, przyrodniczego). Zmiana parametrów w jednym podsystemie (np. zmiana opłat za parkowanie) wywołuje trudne do przewidzenia, nieliniowe skutki w innych obszarach (np. spadek obrotów w handlu detalicznym w centrum, wzrost czystości powietrza).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">10</span>
+                        <span>wyzwania cywilizacyjne - wicked problems</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Wicked Problems (Problemy złośliwe):</strong> Klasa złożonych problemów społeczno-gospodarczych, które nie posiadają prostego, jednoznacznego rozwiązania matematycznego ani technicznego.</p>
+                        <p>Są trudne do zdefiniowania, powiązane z innymi problemami, a każda próba ich rozwiązania generuje nowe wyzwania (np. przeciwdziałanie wykluczeniu mieszkaniowemu, walka ze zmianami klimatycznymi, zatory transportowe).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">11</span>
+                        <span>miasto jako przepływy</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Koncepcja "Space of Flows" (Manuela Castellsa). Zakłada, że współczesne miasto definiuje się nie przez jego stałe granice fizyczne, lecz przez dynamikę ciągłych strumieni, które przez nie przechodzą: przepływy ludzi (turystów, pracowników), przepływy energii, wody i towarów oraz kluczowe w Smart City ciągłe przepływy danych i informacji.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">12</span>
+                        <span>dane i ich nowy wymiar</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>W Smart City dane przestają być tylko pasywnym zapisem statystycznym. Ich nowy wymiar polega na tym, że stają się one strategicznym zasobem miejskim (jak woda czy prąd). Dane zbierane w czasie rzeczywistym z sensorów IoT, sieci komórkowych czy platform społecznościowych umożliwiają algorytmiczne zarządzanie miastem (automatyczna zmiana świateł, predykcja awarii sieci wodociągowych).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODUŁ 4 -->
+        <div class="module-section module-4" data-module="mod4">
+            <div class="module-header">🛠️ WYMOGI PROJEKTOWE I ARCHITEKTURA SMART CITY</div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">01</span>
+                        <span>strona tytułowa (tytuł pracy) oraz Państwa imiona i nazwiska</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Formalny element struktury projektu zaliczeniowego:</strong> Pierwsza strona składanego dokumentu musi bezwzględnie zawierać pełny, oficjalny tytuł opracowania projektowego oraz czytelne imiona i nazwiska wszystkich członków zespołu realizującego zadanie.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">02</span>
+                        <span>wyniki opracowanych przez Państwa zadań 1-8</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Formalny element struktury projektu zaliczeniowego:</strong> Główna część merytoryczna dokumentacji zawierająca szczegółowe opisy, obliczenia, analizy przypadków oraz wnioski wyciągnięte z pełnego cyklu ośmiu zadań laboratoryjnych/ćwiczeniowych realizowanych w trakcie semestru.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">03</span>
+                        <span>opis agenta / założenia / prompty i link do niego</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Formalny element struktury projektu zaliczeniowego:</strong> Sekcja techniczna dokumentacji dedykowana stworzonemu agentowi sztucznej inteligencji. Musi zawierać:</p>
+                        <ul>
+                            <li><strong>Założenia:</strong> Jaki cel miejski realizuje agent, dla jakiego typu użytkownika jest przeznaczony.</li>
+                            <li><strong>Prompty:</strong> Kompletny, pełny system prompt (instrukcja systemowa, ograniczenia, rola) wgrany do agenta.</li>
+                            <li><strong>Link:</strong> Bezpośredni hiperłącze URL umożliwiające prowadzącemu przetestowanie działającego agenta w środowisku produkcyjnym (np. OpenAI Custom GPT).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">04</span>
+                        <span>rozmowa, która posłużyła do testowania agenta (cały dialog wraz z wynikami, które uznaliście za poprawne)</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p><strong>Formalny element struktury projektu zaliczeniowego:</strong> Aneks walidacyjny. Wymagane jest wklejenie pełnej, nieedytowanej transkrypcji dialogu przeprowadzonego z agentem AI. Musi on pokazywać sekwencję pytań testowych oraz odpowiedzi, które zespół zweryfikował jako poprawne merytorycznie i zgodne z pierwotnymi założeniami projektowymi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">05</span>
+                        <span>architektura zależności między światem realnym i wirtualnym</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Techniczna struktura Smart City operująca na warstwach (CPS – Cyber-Physical Systems). Opisuje zamkniętą pętlę sprzężenia zwrotnego:</p>
+                        <ol>
+                            <li>Świat realny generuje zjawiska fizyczne (ruch uliczny, zużycie wody).</li>
+                            <li>Sensory i czujniki IoT przechwytują te stany i przesyłają je do świata wirtualnego (bazy danych, chmura).</li>
+                            <li>Systemy analityczne (AI, Cyfrowy Bliźniak) przetwarzają dane, optymalizują je i przesyłają sygnał sterujący z powrotem.</li>
+                            <li>Aktuary (np. inteligentne sygnalizatory, pompy) zmieniają stan świata realnego.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">06</span>
+                        <span>smart city - widziane oczami polityków, firm technologicznych i mieszkańców</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Zróżnicowanie perspektyw oceny celów miasta inteligentnego:</p>
+                        <ul>
+                            <li><strong>Politycy (Władze):</strong> Postrzegają Smart City jako narzędzie marketingu terytorialnego, podnoszenia pozycji w rankingach oraz optymalizacji kosztów operacyjnych budżetu.</li>
+                            <li><strong>Firmy technologiczne (Dostawcy):</strong> Widzą w mieście ogromny rynek zbytu dla infrastruktury sprzętowej (kamery, sensory) oraz licencji na oprogramowanie (platformy chmurowe).</li>
+                            <li><strong>Mieszkańcy:</strong> Oczekują pragmatycznych korzyści – skrócenia czasu podróży, czystego powietrza, poczucia bezpieczeństwa i łatwości załatwiania spraw urzędowych bez wychodzenia z domu.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">07</span>
+                        <span>smart city - ewolucja</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Historyczny proces transformacji paradygmatu:</p>
+                        <ul>
+                            <li><strong>Smart City 1.0:</strong> Koncepcja technocentryczna, inicjowana przez korporacje technologiczne. Technologia szukała problemu, który mogłaby rozwiązać.</li>
+                            <li><strong>Smart City 2.0:</strong> Podejście zorientowane na samorząd (City-led). Władze miejskie definiują problemy i szukają odpowiednich narzędzi technologicznych.</li>
+                            <li><strong>Smart City 3.0:</strong> Podejście obywatelskie (Citizen-centric). Mieszkańcy stają się współtwórcami innowacji poprzez crowdsourcing, otwarte laboratoria miejskie (Living Labs).</li>
+                            <li><strong>Smart City 4.0:</strong> Pełna integracja systemów autonomicznych opartych na AI z głęboką rezyliencją ekologiczną i społeczną.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">08</span>
+                        <span>technologizacja miasta - pułapki</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Zagrożenia wynikające z bezkrytycznego wdrażania technologii ICT w miastach:</p>
+                        <ul>
+                            <li><strong>Wykluczenie cyfrowe:</strong> Marginalizacja osób starszych, niepełnosprawnych lub uboższych, niepotrafiących korzystać z aplikacji miejskich.</li>
+                            <li><strong>Inwigilacja i utrata prywatności:</strong> Nadmierne profilowanie mieszkańców przez systemy rozpoznawania twarzy i analizy zachowań.</li>
+                            <li><strong>Vendor Lock-in:</strong> Uzależnienie infrastruktury miejskiej od jednego, zamkniętego dostawcy technologii.</li>
+                            <li><strong>Podatność na cyberataki:</strong> Ryzyko paraliżu kluczowej infrastruktury krytycznej (elektrownie, wodociągi) przez hakerów.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <button class="accordion-trigger">
+                    <div class="trigger-left">
+                        <span class="index-num">09</span>
+                        <span>inteligencja miasta</span>
+                    </div>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="content-inner">
+                        <p>Końcowa cecha dojrzałego systemu Smart City. Nie oznacza ona liczby zamontowanych urządzeń cyfrowych, lecz zdolność struktur organizacyjnych miasta do sprawnego uczenia się, elastycznej adaptacji do nieprzewidzianych zmian i efektywnego przekształcania surowych strumieni danych w mądre, optymalne decyzje strategiczne i zarządcze chroniące dobro wspólne.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Logika akordeonu (rozwiń/zwiń)
+    const accordionTriggers = document.querySelectorAll('.accordion-trigger');
+    
+    accordionTriggers.forEach(trigger => {
+        trigger.addEventListener('click', function() {
+            const item = this.parentElement;
+            const content = this.nextElementSibling;
+            
+            if (item.classList.contains('active')) {
+                content.style.maxHeight = null;
+                item.classList.remove('active');
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+                item.classList.add('active');
+            }
+        });
+    });
+
+    // Logika wyszukiwania i filtrowania tagów
+    const searchBar = document.getElementById('searchBar');
+    const filterButtons = document.querySelectorAll('.tag-btn');
+    const accordionItems = document.querySelectorAll('.accordion-item');
+    const sections = document.querySelectorAll('.module-section');
+
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function filterTopics() {
+        accordionItems.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            const section = item.closest('.module-section');
+            const moduleType = section.getAttribute('data-module');
+            
+            const matchesSearch = text.includes(searchQuery);
+            const matchesFilter = (currentFilter === 'all' || moduleType === currentFilter);
+
+            if (matchesSearch && matchesFilter) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        // Ukrywaj nagłówki modułów, jeśli są puste
+        sections.forEach(sec => {
+            const visibleItems = sec.querySelectorAll('.accordion-item[style="display: block;"]').length;
+            const moduleType = sec.getAttribute('data-module');
+            
+            if (visibleItems > 0 && (currentFilter === 'all' || moduleType === currentFilter)) {
+                sec.style.display = 'block';
+            } else {
+                sec.style.display = 'none';
+            }
+        });
+    }
+
+    searchBar.addEventListener('input', (e) => {
+        searchQuery = e.target.value.toLowerCase();
+        filterTopics();
+    });
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            filterButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.getAttribute('data-filter');
+            filterTopics();
+        });
+    });
+
+    // Dynamiczne obliczanie liczników na przyciskach
+    function updateCounts() {
+        document.getElementById('count-all').textContent = document.querySelectorAll('.accordion-item').length;
+        document.getElementById('count-mod1').textContent = document.querySelectorAll('[data-module="mod1"] .accordion-item').length;
+        document.getElementById('count-mod2').textContent = document.querySelectorAll('[data-module="mod2"] .accordion-item').length;
+        document.getElementById('count-mod3').textContent = document.querySelectorAll('[data-module="mod3"] .accordion-item').length;
+        document.getElementById('count-mod4').textContent = document.querySelectorAll('[data-module="mod4"] .accordion-item').length;
+    }
+    
+    updateCounts();
+</script>
+
+</body>
+</html>
